@@ -40,6 +40,7 @@
 #define OPUS_FRAME_DURATION_MS 60
 #define MAX_ENCODE_TASKS_IN_QUEUE 2
 #define MAX_PLAYBACK_TASKS_IN_QUEUE 2
+#define MAX_EXTERNAL_AUDIO_TASKS_IN_QUEUE 20
 #define MAX_DECODE_PACKETS_IN_QUEUE (1200 / OPUS_FRAME_DURATION_MS)
 #define MAX_SEND_PACKETS_IN_QUEUE (2400 / OPUS_FRAME_DURATION_MS)
 #define AUDIO_TESTING_MAX_DURATION_MS 10000
@@ -194,7 +195,7 @@ private:
         audio_testing_queue_;
     FixedQueue<AudioTask, MAX_ENCODE_TASKS_IN_QUEUE> audio_encode_queue_;
     FixedQueue<AudioTask, MAX_PLAYBACK_TASKS_IN_QUEUE> audio_playback_queue_;
-    FixedQueue<AudioTask, MAX_PLAYBACK_TASKS_IN_QUEUE> external_audio_queue_;
+    FixedQueue<AudioTask, MAX_EXTERNAL_AUDIO_TASKS_IN_QUEUE> external_audio_queue_;
     bool external_audio_active_ = false;
     bool decode_in_flight_ = false;
     bool output_in_flight_ = false;
