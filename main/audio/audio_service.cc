@@ -589,7 +589,7 @@ if (decoded && generation == playback_generation_ && !service_stopped_.load()) {
     audio_playback_queue_.push_back(std::move(task));
     audio_queue_cv_.notify_all();
 }
-            }
+            
             decode_in_flight_ = false;
             debug_statistics_.decode_count++;
             const bool notify_drained = MarkPlaybackDrainedLocked();
