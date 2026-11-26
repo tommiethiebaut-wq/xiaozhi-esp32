@@ -305,7 +305,10 @@ void AudioService::Stop() {
         audio_encode_queue_.clear();
         audio_decode_queue_.clear();
         audio_playback_queue_.clear();
+        external_audio_queue_.clear();
+        external_audio_active_ = false;
         audio_testing_queue_.clear();
+        
         notify_drained = MarkPlaybackDrainedLocked();
         audio_queue_cv_.notify_all();
     }
