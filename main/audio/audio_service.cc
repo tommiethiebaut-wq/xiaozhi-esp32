@@ -574,8 +574,21 @@ void AudioService::OpusCodecTask() {
             }
 
             lock.lock();
-            if (decoded && generation == playback_generation_ && !service_stopped_.load()) {
-                audio_playback_queue_.push_back(std::move(task));
+if (decoded && generation == playback_generation_ && !service_stopped_.load()) {
+    if (external_audio_active_) {
+        AudioTask external_task;
+        external_task.pcm = task.pcm;
+
+        if (external_audio_queue_.full()) {
+            external_audio_queue_.pop_front();
+        }
+
+        external_audio_queue_.push_back(std::move(external_task));
+    }
+
+    audio_playback_queue_.push_back(std::move(task));
+    audio_queue_cv_.notify_all();
+}
             }
             decode_in_flight_ = false;
             debug_statistics_.decode_count++;
