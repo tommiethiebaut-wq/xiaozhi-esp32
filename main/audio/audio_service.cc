@@ -1,6 +1,8 @@
 #include "audio_service.h"
 #include <esp_log.h>
 #include <cstring>
+#include <lwip/sockets.h>
+#include <lwip/inet.h>
 
 #define RATE_CVT_CFG(_src_rate, _dest_rate, _channel)                                        \
     (esp_ae_rate_cvt_cfg_t) {                                                                \
@@ -168,8 +170,128 @@ void AudioService::Start() {
             vTaskDelete(NULL);
         },
         "opus_codec", 2048 * 12, this, 2, &opus_codec_task_handle_);
+    
+        /* Start the external audio task */
+    xTaskCreate(
+        [](void* arg) {
+            AudioService* audio_service = (AudioService*)arg;
+            audio_service->ExternalAudioTask();
+            vTaskDelete(NULL);
+        },
+        "external_audio", 2048 * 3, this, 2, &external_audio_task_handle_);
+}
+void AudioService::BeginExternalAudio() {
+    std::lock_guard<std::mutex> lock(audio_queue_mutex_);
+    external_audio_queue_.clear();
+    external_audio_active_ = true;
+    audio_queue_cv_.notify_all();
 }
 
+void AudioService::EndExternalAudio() {
+    std::lock_guard<std::mutex> lock(audio_queue_mutex_);
+    external_audio_active_ = false;
+    audio_queue_cv_.notify_all();
+}
+void AudioService::ExternalAudioTask() {
+    while (true) {
+        std::unique_lock<std::mutex> lock(audio_queue_mutex_);
+
+        audio_queue_cv_.wait(lock, [this]() {
+            return service_stopped_.load() ||
+                   external_audio_active_ ||
+                   !external_audio_queue_.empty();
+        });
+
+        if (service_stopped_.load()) {
+            break;
+        }
+
+        lock.unlock();
+
+        int sock = socket(AF_INET, SOCK_STREAM, IPPROTO_IP);
+
+        if (sock < 0) {
+            ESP_LOGE(TAG, "External audio socket creation failed");
+        } else {
+            sockaddr_in server_addr = {};
+            server_addr.sin_family = AF_INET;
+            server_addr.sin_port = htons(8765);
+            server_addr.sin_addr.s_addr = inet_addr("10.0.0.131");
+
+            if (connect(sock, (struct sockaddr*)&server_addr,
+                        sizeof(server_addr)) != 0) {
+                ESP_LOGE(TAG, "External audio connection failed");
+                close(sock);
+                sock = -1;
+            } else {
+                ESP_LOGI(TAG, "External audio connected to Home Assistant");
+            }
+        }
+
+        while (true) {
+            lock.lock();
+
+            audio_queue_cv_.wait(lock, [this]() {
+                return service_stopped_.load() ||
+                       !external_audio_queue_.empty() ||
+                       !external_audio_active_;
+            });
+
+            if (service_stopped_.load()) {
+                external_audio_queue_.clear();
+                lock.unlock();
+                break;
+            }
+
+            if (external_audio_queue_.empty() &&
+                !external_audio_active_) {
+                lock.unlock();
+                break;
+            }
+
+            if (external_audio_queue_.empty()) {
+                lock.unlock();
+                continue;
+            }
+
+            auto task = std::move(external_audio_queue_.front());
+            external_audio_queue_.pop_front();
+            audio_queue_cv_.notify_all();
+            lock.unlock();
+
+            if (sock >= 0) {
+                const uint8_t* data =
+                    reinterpret_cast<const uint8_t*>(task.pcm.data());
+                size_t remaining = task.pcm.size() * sizeof(int16_t);
+
+                while (remaining > 0) {
+                    int sent = send(sock, data, remaining, 0);
+
+                    if (sent <= 0) {
+                        ESP_LOGE(TAG, "External audio send failed");
+                        close(sock);
+                        sock = -1;
+                        break;
+                    }
+
+                    data += sent;
+                    remaining -= sent;
+                }
+            }
+        }
+
+        if (sock >= 0) {
+            close(sock);
+            ESP_LOGI(TAG, "External audio disconnected");
+        }
+
+        if (service_stopped_.load()) {
+            break;
+        }
+    }
+
+    ESP_LOGW(TAG, "External audio task stopped");
+}
 void AudioService::Stop() {
     esp_timer_stop(audio_power_timer_);
     service_stopped_.store(true);
