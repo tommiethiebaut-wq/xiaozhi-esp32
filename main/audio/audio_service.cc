@@ -576,7 +576,8 @@ void AudioService::OpusCodecTask() {
             lock.lock();
 if (decoded && generation == playback_generation_ && !service_stopped_.load()) {
     if (external_audio_active_) {
-        AudioTask external_task;
+        AudioTask external_task{};
+        external_task.type = task.type;
         external_task.pcm = task.pcm;
 
         if (external_audio_queue_.full()) {
