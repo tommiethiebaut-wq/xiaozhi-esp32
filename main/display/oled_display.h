@@ -27,6 +27,7 @@ private:
         uint16_t* buffer = nullptr;
         int width = 25;
         int height = 44;
+        int shape = 0;
     };
 
     EveEyeState eve_left_state_;
@@ -41,7 +42,6 @@ private:
 
     int eve_eye_width_ = 25;
     int eve_eye_height_ = 44;
-    int shape = 0;
     int eve_eye_y_ = 0;
     int eve_eye_x_ = 0;
     int eve_gaze_x_ = 0;
