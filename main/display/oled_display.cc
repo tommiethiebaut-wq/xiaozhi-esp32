@@ -29,6 +29,7 @@ constexpr int EVE_CANVAS_WIDTH = 32;
 constexpr int EVE_CANVAS_HEIGHT = 50;
 
 // Draw a vertically elongated, softly rounded white eye on a black canvas.
+
 void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height,
                  int shape) {
     if (buffer == nullptr) return;
@@ -45,39 +46,43 @@ void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height,
         const float position =
             (static_cast<float>(y) + 0.5f) / eye_height;
 
-        float curve = std::pow(
-            std::sin(position * 3.14159265f), 0.35f);
+        const float sine =
+            std::sin(position * 3.14159265f);
+
+        // Smooth, tapered EVE-inspired eye contour.
+        float curve = std::pow(sine, 0.55f);
+
+        // Subtle taper: the lower contour is slightly fuller.
+        const float taper = 0.88f + (position * 0.18f);
+        curve *= taper;
 
         float centre_shift = 0.0f;
 
         switch (shape) {
-            case 1: // Happy: softly narrowed at the top.
-                curve = std::pow(
-                    std::sin(position * 3.14159265f), 0.65f);
+            case 1: // Happy
+                curve *= 0.88f;
+                curve = std::pow(curve, 0.85f);
                 break;
 
-            case 2: // Sad: drooping outer contour.
+            case 2: // Sad
                 centre_shift = (position - 0.5f) * 3.0f;
-                curve *= 0.92f;
+                curve *= 0.88f;
                 break;
 
-            case 3: // Surprised: fuller, rounder eye.
-                curve = std::pow(
-                    std::sin(position * 3.14159265f), 0.22f);
+            case 3: // Surprised
+                curve = std::pow(sine, 0.30f) * taper;
                 break;
 
-            case 4: // Determined: angled contour.
+            case 4: // Determined
                 centre_shift = (position - 0.5f) * 5.0f;
-                curve = std::pow(
-                    std::sin(position * 3.14159265f), 0.45f);
+                curve = std::pow(curve, 0.90f);
                 break;
 
-            case 5: // Sleepy: flatter upper contour.
-                curve = std::pow(
-                    std::sin(position * 3.14159265f), 0.85f);
+            case 5: // Sleepy
+                curve = std::pow(curve, 1.25f);
                 break;
 
-            case 6: // Confused: subtly asymmetric contour.
+            case 6: // Thinking / confused
                 centre_shift = std::sin(position * 3.14159265f) * 2.0f;
                 break;
         }
@@ -99,6 +104,7 @@ void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height,
         }
     }
 }
+
 
 // Position callbacks for the eye canvases.
 void EveSetEyeX(void* object, int32_t value) {
