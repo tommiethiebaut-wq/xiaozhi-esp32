@@ -834,6 +834,10 @@ bool OledDisplay::SetEmotion(const char* emotion) {
         eve_left_state_.shape = target_shape;
         eve_right_state_.shape = target_shape;
 
+if (mood == "confused") {
+    eve_right_state_.shape = 2;
+}
+
                if (!eve_eyes_closed_) {
             const int left_x =
                 24 + eve_eye_x_ + eve_gaze_x_;
