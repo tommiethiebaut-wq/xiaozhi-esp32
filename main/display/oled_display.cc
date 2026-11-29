@@ -766,6 +766,7 @@ bool OledDisplay::SetEmotion(const char* emotion) {
             target_width = 31;
             target_height = 20;
             target_y = 9;
+            target_shape = 1;
 
         // Sad: narrower, slightly lowered eyes.
         } else if (mood == "sad" || mood == "crying") {
