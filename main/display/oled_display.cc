@@ -29,34 +29,72 @@ constexpr int EVE_CANVAS_WIDTH = 32;
 constexpr int EVE_CANVAS_HEIGHT = 50;
 
 // Draw a vertically elongated, softly rounded white eye on a black canvas.
-void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height) {
+void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height,
+                 int shape) {
     if (buffer == nullptr) return;
 
-    // Start with a completely black canvas.
     std::fill(buffer, buffer + EVE_CANVAS_WIDTH * EVE_CANVAS_HEIGHT, 0x0000);
 
     eye_width = std::clamp(eye_width, 1, EVE_CANVAS_WIDTH);
     eye_height = std::clamp(eye_height, 1, EVE_CANVAS_HEIGHT);
+    shape = std::clamp(shape, 0, 6);
 
     const int start_x = (EVE_CANVAS_WIDTH - eye_width) / 2;
     const int start_y = (EVE_CANVAS_HEIGHT - eye_height) / 2;
 
     for (int y = 0; y < eye_height; ++y) {
-        const float position = (static_cast<float>(y) + 0.5f) / eye_height;
-        const float curve = std::pow(std::sin(position * 3.14159265f), 0.35f);
+        const float position =
+            (static_cast<float>(y) + 0.5f) / eye_height;
+
+        float curve = std::pow(
+            std::sin(position * 3.14159265f), 0.35f);
+
+        float centre_shift = 0.0f;
+
+        switch (shape) {
+            case 1: // Happy: softly narrowed at the top.
+                curve = std::pow(
+                    std::sin(position * 3.14159265f), 0.65f);
+                break;
+
+            case 2: // Sad: drooping outer contour.
+                centre_shift = (position - 0.5f) * 3.0f;
+                curve *= 0.92f;
+                break;
+
+            case 3: // Surprised: fuller, rounder eye.
+                curve = std::pow(
+                    std::sin(position * 3.14159265f), 0.22f);
+                break;
+
+            case 4: // Determined: angled contour.
+                centre_shift = (position - 0.5f) * 5.0f;
+                curve = std::pow(
+                    std::sin(position * 3.14159265f), 0.45f);
+                break;
+
+            case 5: // Sleepy: flatter upper contour.
+                curve = std::pow(
+                    std::sin(position * 3.14159265f), 0.85f);
+                break;
+
+            case 6: // Confused: subtly asymmetric contour.
+                centre_shift = std::sin(position * 3.14159265f) * 2.0f;
+                break;
+        }
+
         const int half_width = std::max(
             1, static_cast<int>((eye_width * curve) / 2.0f));
 
-        for (int x = 0; x < eye_width; ++x) {
-            const int relative_x = x - eye_width / 2;
+        const int centre_x =
+            EVE_CANVAS_WIDTH / 2 + static_cast<int>(centre_shift);
 
-            if (std::abs(relative_x) <= half_width) {
-                const int px = start_x + x;
+        for (int x = 0; x < EVE_CANVAS_WIDTH; ++x) {
+            if (std::abs(x - centre_x) <= half_width) {
                 const int py = start_y + y;
 
-                if (px >= 0 && px < EVE_CANVAS_WIDTH &&
-                    py >= 0 && py < EVE_CANVAS_HEIGHT) {
-                    buffer[py * EVE_CANVAS_WIDTH + px] = 0xFFFF;
+                if (py >= 0 && py < EVE_CANVAS_HEIGHT) {
+                    buffer[py * EVE_CANVAS_WIDTH + x] = 0xFFFF;
                 }
             }
         }
