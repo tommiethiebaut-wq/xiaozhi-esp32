@@ -812,16 +812,20 @@ bool OledDisplay::SetEmotion(const char* emotion) {
 
         // Curious: tall, alert eyes.
         } else if (mood == "curious" || mood == "embarrassed") {
-            target_width = 22;
-            target_height = 44;
+    target_width = 22;
+    target_height = 44;
+    target_shape = 3;
 
-        } else if (mood == "listening" || mood == "attentive") {
-            target_height = 43;
+} else if (mood == "listening" || mood == "attentive") {
+    target_height = 43;
+    target_shape = 0;
 
-        } else if (mood == "speaking") {
-            target_width = 29;
-            target_height = 34;
+} else if (mood == "speaking") {
+    target_width = 29;
+    target_height = 34;
+    target_shape = 1;
         }
+        
 
         eve_eye_width_ = target_width;
         eve_eye_height_ = target_height;
