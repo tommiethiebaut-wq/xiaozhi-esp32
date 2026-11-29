@@ -453,7 +453,7 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_size(eve_eye_left_, EVE_CANVAS_WIDTH, EVE_CANVAS_HEIGHT);
     lv_obj_set_pos(eve_eye_left_, 24, 7);
     EveRenderEye(eve_left_state_.buffer, eve_left_state_.width,
-                 eve_left_state_.height);
+                 eve_left_state_.height, eve_left_state_.shape);
 
     // Create the right eye canvas.
     eve_eye_right_ = lv_canvas_create(eve_face);
@@ -470,7 +470,7 @@ void OledDisplay::SetupUI_128x64() {
     lv_obj_set_size(eve_eye_right_, EVE_CANVAS_WIDTH, EVE_CANVAS_HEIGHT);
     lv_obj_set_pos(eve_eye_right_, 73, 7);
     EveRenderEye(eve_right_state_.buffer, eve_right_state_.width,
-                 eve_right_state_.height);
+                 eve_right_state_.height, eve_right_state_.shape);
 
     // Start with closed eyes, then smoothly open them.
     eve_waking_up_ = true;
