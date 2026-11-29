@@ -39,7 +39,6 @@ void EveRenderEye(uint16_t* buffer, int eye_width, int eye_height,
     eye_height = std::clamp(eye_height, 1, EVE_CANVAS_HEIGHT);
     shape = std::clamp(shape, 0, 6);
 
-    const int start_x = (EVE_CANVAS_WIDTH - eye_width) / 2;
     const int start_y = (EVE_CANVAS_HEIGHT - eye_height) / 2;
 
     for (int y = 0; y < eye_height; ++y) {
