@@ -773,17 +773,20 @@ bool OledDisplay::SetEmotion(const char* emotion) {
             target_width = 25;
             target_height = 30;
             target_y = 4;
+            target_shape = 2;
 
         // Surprise and excitement: tall, open eyes.
         } else if (mood == "surprised" || mood == "excited") {
             target_width = 21;
             target_height = 48;
+            target_shape = 3;
 
         // Angry and determined: wider, narrowed eyes.
         } else if (mood == "angry" || mood == "determined") {
             target_width = 29;
             target_height = 21;
             target_y = 8;
+            target_shape = 4;
 
         // Sleepy and bored: very relaxed, half-closed eyes.
         } else if (mood == "sleepy" || mood == "relaxed" ||
@@ -791,11 +794,13 @@ bool OledDisplay::SetEmotion(const char* emotion) {
             target_width = 31;
             target_height = 10;
             target_y = 12;
+            target_shape = 5;
 
         } else if (mood == "sleeping") {
             target_width = 31;
             target_height = 3;
             target_y = 12;
+            target_shape = 5;
 
         // Thinking and focused: slightly shifted, attentive eyes.
         } else if (mood == "thinking" || mood == "confused" ||
@@ -803,6 +808,7 @@ bool OledDisplay::SetEmotion(const char* emotion) {
             target_width = 23;
             target_height = 35;
             target_x = 2;
+            target_shape = 6;
 
         // Curious: tall, alert eyes.
         } else if (mood == "curious" || mood == "embarrassed") {
