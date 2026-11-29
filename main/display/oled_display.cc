@@ -574,7 +574,7 @@ void OledDisplay::SetupUI_128x32() {
     if (eye == nullptr || eye->buffer == nullptr) return;
 
     eye->width = std::clamp(static_cast<int>(value), 1, 32);
-    EveRenderEye(eye->buffer, eye->width, eye->height);
+    EveRenderEye(eye->buffer, eye->width, eye->height, eye->shape);
     if (eye->canvas != nullptr) lv_obj_invalidate(eye->canvas);
 }
 
@@ -583,7 +583,7 @@ void OledDisplay::EveSetEyeHeight(void* state, int32_t value) {
     if (eye == nullptr || eye->buffer == nullptr) return;
 
     eye->height = std::clamp(static_cast<int>(value), 1, 50);
-    EveRenderEye(eye->buffer, eye->width, eye->height);
+    EveRenderEye(eye->buffer, eye->width, eye->height, eye->shape);
     if (eye->canvas != nullptr) lv_obj_invalidate(eye->canvas);
 }
 
