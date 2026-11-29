@@ -827,6 +827,8 @@ bool OledDisplay::SetEmotion(const char* emotion) {
         eve_eye_height_ = target_height;
         eve_eye_y_ = target_y;
         eve_eye_x_ = target_x;
+        eve_left_state_.shape = target_shape;
+        eve_right_state_.shape = target_shape;
 
                if (!eve_eyes_closed_) {
             const int left_x =
