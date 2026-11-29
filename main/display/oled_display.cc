@@ -758,6 +758,7 @@ bool OledDisplay::SetEmotion(const char* emotion) {
         int target_height = 44;
         int target_y = 0;
         int target_x = 0;
+        int target_shape = 0;
 
         // Happy and amused: broad, softly squinted eyes.
         if (mood == "happy" || mood == "laughing" ||
