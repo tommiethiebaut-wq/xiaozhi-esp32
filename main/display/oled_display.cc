@@ -845,7 +845,20 @@ bool OledDisplay::SetEmotion(const char* emotion) {
             lv_anim_delete(&eve_right_state_, nullptr);
             lv_anim_delete(eve_eye_left_, nullptr);
             lv_anim_delete(eve_eye_right_, nullptr);
+                 
+EveRenderEye(eve_left_state_.buffer,
+             eve_left_state_.width,
+             eve_left_state_.height,
+             eve_left_state_.shape);
 
+EveRenderEye(eve_right_state_.buffer,
+             eve_right_state_.width,
+             eve_right_state_.height,
+             eve_right_state_.shape);
+
+lv_obj_invalidate(eve_eye_left_);
+lv_obj_invalidate(eve_eye_right_);
+                 
             // Animate the actual eye shapes.
             EveAnimateValue(&eve_left_state_,
                             eve_left_state_.width,
